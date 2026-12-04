@@ -568,13 +568,173 @@
       .tab-btn { padding: 6px 10px; font-size: 0.78rem; }
       td input, td select { width: 66px; font-size: 0.82rem; }
     }
+  
+    .fast-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+    }
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--card);
+    }
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 7px 12px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .mode-switch button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    [data-theme="dark"] .mode-switch button.active {
+      color: #090d16;
+    }
+    .mini-jar-btn {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 7px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border-radius: 5px;
+      border: 1px solid #22c55e;
+      background: rgba(22, 163, 74, 0.12);
+      color: #15803d;
+      cursor: pointer;
+    }
+    [data-theme="dark"] .mini-jar-btn {
+      color: #86efac;
+    }
+    .mini-jar-btn:hover {
+      background: #16a34a;
+      color: #fff;
+    }
+    .focus-card-wrap {
+      border: 1.5px solid var(--accent);
+      border-radius: 12px;
+      background: var(--card);
+      padding: 14px;
+    }
+    .focus-nav-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .focus-plants-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .plant-focus-box {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--bg);
+    }
+    .plant-focus-box h4 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pill-group {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .status-pill-btn {
+      flex: 1;
+      padding: 7px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
+    }
+    .status-pill-btn.active-green {
+      background: #16a34a;
+      color: #fff;
+      border-color: #16a34a;
+    }
+    .status-pill-btn.active-amber {
+      background: #d97706;
+      color: #fff;
+      border-color: #d97706;
+    }
+    .status-pill-btn.active-red {
+      background: #dc2626;
+      color: #fff;
+      border-color: #dc2626;
+    }
+    .focus-field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 0.83rem;
+    }
+    .focus-field-row input {
+      width: 105px;
+      padding: 7px 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .daily-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .daily-chip {
+      padding: 2px 7px;
+      font-size: 0.71rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .daily-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
   </style>
 </head>
 <body>
   <header>
     <div>
       <h1>سجل متابعة وقياسات تجربة الاستيفيا</h1>
-      <p>13 معاملة (T0–T12) × 5 برطمانات (65 برطمانًا) × 3 نباتات (195 نباتًا)</p>
+      <p>13 معاملة (T0–T12) × 5 برطمانات (65 برطمانًا) × 3 نباتات (195 نباتًا) </p>
     </div>
     <div class="header-actions">
       <button id="themeToggleBtn" class="theme-toggle" onclick="toggleTheme()" title="تبديل الوضع الفاتح / الليلي">🌙 الوضع الليلي</button>
@@ -782,6 +942,8 @@
     }
 
     let activeTab = "protocol";
+    let entryViewMode = "table"; // "table" | "focus"
+    let focusJarIndex = 0;
     let selectedDailyDate = getDefaultDailyDate();
     let dailyOnlyChanged = false;
     let dailyShowAllDaysSummary = false;
@@ -1064,6 +1226,143 @@
       }
     }
 
+
+    async function batchSetValues(updatesObj) {
+      const keys = Object.keys(updatesObj);
+      if (keys.length === 0) return;
+      const member = getMemberName();
+      const editorUpdates = {};
+
+      keys.forEach(k => {
+        state.data[k] = updatesObj[k];
+        const parts = k.split("__");
+        if (member && parts.length >= 2) {
+          const jarKey = `${parts[0]}_${parts[1]}`;
+          state.editors[jarKey] = member;
+          editorUpdates[jarKey] = member;
+        }
+      });
+
+      saveLocalState();
+      if (cloudEnabled && firestoreOps) {
+        setSyncStatus("saving", "🟡 جاري مزامنة التحديث الجماعي...");
+        try {
+          await firestoreOps.setDoc(firestoreOps.docData, updatesObj, { merge: true });
+          if (Object.keys(editorUpdates).length > 0) {
+            await firestoreOps.setDoc(firestoreOps.docEditors, editorUpdates, { merge: true }).catch(() => {});
+          }
+          setSyncStatus("online", "🟢 متصل بالسحابة (مزامنة لحظية)");
+        } catch (e) {
+          console.error("Batch sync error:", e);
+          setSyncStatus("offline", "🔴 تعذرت المزامنة — محفوظ محليًا");
+        }
+      }
+    }
+
+    function getVisibleJarsList() {
+      const list = [];
+      filteredTreatments().forEach(t => {
+        for (let j = 1; j <= 5; j++) {
+          const jarCode = `${t.id}-J${j}`;
+          if (jarMatchesSearch(jarCode)) {
+            list.push({ jarCode, treatment: t, jarNum: j });
+          }
+        }
+      });
+      return list;
+    }
+
+    function setEntryViewMode(mode) {
+      entryViewMode = mode;
+      renderActiveTab();
+    }
+
+    function stepFocusJar(delta) {
+      const jars = getVisibleJarsList();
+      if (!jars.length) return;
+      focusJarIndex = Math.max(0, Math.min(jars.length - 1, focusJarIndex + delta));
+      renderActiveTab();
+    }
+
+    async function quickMarkJarHealthy(stageKey, jarCode, shouldRender = true) {
+      const updates = {};
+      updates[`${stageKey}__${jarCode}__JAR__contam`] = "لا";
+      ["A", "B", "C"].forEach(p => {
+        updates[`${stageKey}__${jarCode}__${p}__alive`] = "نعم";
+        if (stageKey !== "harvest") {
+          updates[`${stageKey}__${jarCode}__${p}__damaged`] = "لا";
+          updates[`${stageKey}__${jarCode}__${p}__dead`] = "لا";
+        }
+      });
+      await batchSetValues(updates);
+      if (shouldRender) renderActiveTab();
+    }
+
+    function setFocusPlantState(stageKey, jarCode, plant, newState) {
+      const updates = {};
+      if (newState === "alive") {
+        updates[`${stageKey}__${jarCode}__${plant}__alive`] = "نعم";
+        if (stageKey !== "harvest") {
+          updates[`${stageKey}__${jarCode}__${plant}__damaged`] = "لا";
+          updates[`${stageKey}__${jarCode}__${plant}__dead`] = "لا";
+        }
+      } else if (newState === "damaged") {
+        updates[`${stageKey}__${jarCode}__${plant}__alive`] = "لا";
+        updates[`${stageKey}__${jarCode}__${plant}__damaged`] = "نعم";
+        updates[`${stageKey}__${jarCode}__${plant}__dead`] = "لا";
+      } else if (newState === "dead") {
+        updates[`${stageKey}__${jarCode}__${plant}__alive`] = "لا";
+        if (stageKey !== "harvest") {
+          updates[`${stageKey}__${jarCode}__${plant}__damaged`] = "لا";
+          updates[`${stageKey}__${jarCode}__${plant}__dead`] = "نعم";
+        }
+      }
+      batchSetValues(updates).then(() => renderActiveTab());
+    }
+
+    function handleFocusInputKey(e, isLastField) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const inputs = Array.from(document.querySelectorAll(".focus-card-wrap input:not([readonly])"));
+        const idx = inputs.indexOf(e.target);
+        if (idx >= 0 && idx < inputs.length - 1) {
+          inputs[idx + 1].focus();
+          inputs[idx + 1].select();
+        } else if (isLastField) {
+          stepFocusJar(1);
+        }
+      }
+    }
+
+    function handleTableKeyNav(e) {
+      if (e.key !== "Enter" && e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      const el = e.target;
+      if (!el || (el.tagName !== "INPUT" && el.tagName !== "SELECT")) return;
+      const td = el.closest("td");
+      const tr = el.closest("tr");
+      const tbody = tr && tr.parentElement;
+      if (!td || !tr || !tbody) return;
+
+      const colIdx = Array.from(tr.children).indexOf(td);
+      const rows = Array.from(tbody.children);
+      let rowIdx = rows.indexOf(tr);
+      const step = e.key === "ArrowUp" ? -1 : 1;
+
+      e.preventDefault();
+      while (rowIdx + step >= 0 && rowIdx + step < rows.length) {
+        rowIdx += step;
+        const nextCell = rows[rowIdx].children[colIdx];
+        if (nextCell) {
+          const nextControl = nextCell.querySelector("input:not([readonly]), select");
+          if (nextControl) {
+            nextControl.focus();
+            if (nextControl.select) nextControl.select();
+            break;
+          }
+        }
+      }
+    }
+
     function toggleCheck(idx, checked) {
       state.checks[idx] = checked;
       saveLocalState();
@@ -1326,8 +1625,147 @@
       document.getElementById("appContent").innerHTML = html;
     }
 
+    function buildFastActionBarHTML(stageKey, hasPrevStage) {
+      const jars = getVisibleJarsList();
+      return `
+        <div class="fast-bar">
+          <div class="mode-switch">
+            <button type="button" class="${entryViewMode === 'table' ? 'active' : ''}" onclick="setEntryViewMode('table')">📋 الجدول الكامل</button>
+            <button type="button" class="${entryViewMode === 'focus' ? 'active' : ''}" onclick="setEntryViewMode('focus')">⚡ إدخال سريع (برطمان تلو الآخر)</button>
+          </div>
+          <span class="badge badge-green" style="margin-right:auto;">المعروض: ${jars.length} برطمان</span>
+        </div>
+      `;
+    }
+
+    function renderWeeklyFocusCard(weekKey, title, isWeek1) {
+      const jars = getVisibleJarsList();
+      if (jars.length === 0) {
+        document.getElementById("appContent").innerHTML = `
+          <div class="card">
+            <h2>${title}</h2>
+            ${buildFastActionBarHTML(weekKey, weekKey !== "w1")}
+            <p style="text-align:center;color:var(--muted);padding:24px;">لا توجد برطمانات مطابقة للفلتر الحالي.</p>
+          </div>`;
+        return;
+      }
+      if (focusJarIndex >= jars.length) focusJarIndex = jars.length - 1;
+      if (focusJarIndex < 0) focusJarIndex = 0;
+
+      const cur = jars[focusJarIndex];
+      const jarCode = cur.jarCode;
+      const t = cur.treatment;
+      const contamVal = getVal(`${weekKey}__${jarCode}__JAR__contam`);
+      const rootedCntVal = getVal(`${weekKey}__${jarCode}__JAR__rooted_cnt`);
+      const notesVal = getVal(`${weekKey}__${jarCode}__JAR__notes`);
+
+      const numFields = isWeek1
+        ? [
+            { id: "sl", label: "طول الساق (سم)", step: "0.1" },
+            { id: "ln", label: "عدد الأوراق", step: "1" },
+            { id: "nb", label: "التفريعات (NB)", step: "1" },
+            { id: "nr", label: "عدد الجذور", step: "1" }
+          ]
+        : [
+            { id: "sl", label: "طول الشطء (سم)", step: "0.1" },
+            { id: "ln", label: "عدد الأوراق", step: "1" },
+            { id: "nn", label: "عدد العقد", step: "1" },
+            { id: "nb", label: "التفريعات (NB)", step: "1" }
+          ];
+
+      const plantCards = ["A", "B", "C"].map((plant, pIdx) => {
+        const al = getVal(`${weekKey}__${jarCode}__${plant}__alive`);
+        const dmg = getVal(`${weekKey}__${jarCode}__${plant}__damaged`);
+        const ded = getVal(`${weekKey}__${jarCode}__${plant}__dead`);
+        const rt = getVal(`${weekKey}__${jarCode}__${plant}__root_app`);
+
+        return `
+          <div class="plant-focus-box">
+            <h4>
+              <span>🌱 نبات ${plant}</span>
+              <span style="font-size:0.75rem;color:var(--muted);">${jarCode}-${plant}</span>
+            </h4>
+            <div class="pill-group">
+              <button type="button" class="status-pill-btn ${al === 'نعم' ? 'active-green' : ''}" onclick="setFocusPlantState('${weekKey}', '${jarCode}', '${plant}', 'alive')">✅ حي</button>
+              <button type="button" class="status-pill-btn ${dmg === 'نعم' ? 'active-amber' : ''}" onclick="setFocusPlantState('${weekKey}', '${jarCode}', '${plant}', 'damaged')">⚠️ متضرر</button>
+              <button type="button" class="status-pill-btn ${ded === 'نعم' ? 'active-red' : ''}" onclick="setFocusPlantState('${weekKey}', '${jarCode}', '${plant}', 'dead')">❌ ميت</button>
+            </div>
+            <div class="focus-field-row">
+              <span>ظهور الجذور:</span>
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="status-pill-btn ${rt === 'نعم' ? 'active-green' : ''}" style="padding:4px 12px;" onclick="setVal('${weekKey}__${jarCode}__${plant}__root_app', 'نعم'); renderActiveTab();">نعم</button>
+                <button type="button" class="status-pill-btn ${rt === 'لا' ? 'active-red' : ''}" style="padding:4px 12px;" onclick="setVal('${weekKey}__${jarCode}__${plant}__root_app', 'لا'); renderActiveTab();">لا</button>
+              </div>
+            </div>
+            ${numFields.map((f, fIdx) => {
+              const k = `${weekKey}__${jarCode}__${plant}__${f.id}`;
+              const isLast = pIdx === 2 && fIdx === numFields.length - 1;
+              return `
+                <div class="focus-field-row">
+                  <label>${f.label}:</label>
+                  <input type="number" inputmode="decimal" data-key="${k}" step="${f.step}" value="${getVal(k)}"
+                    onchange="setVal('${k}', this.value)" onkeydown="handleFocusInputKey(event, ${isLast})" />
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("appContent").innerHTML = `
+        <div class="card">
+          <h2>${title}</h2>
+          ${buildFastActionBarHTML(weekKey, weekKey !== "w1")}
+
+          <div class="focus-card-wrap">
+            <div class="focus-nav-header">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn outline" onclick="stepFocusJar(-1)" ${focusJarIndex === 0 ? "disabled" : ""}>◀ السابق</button>
+                <select onchange="focusJarIndex=Number(this.value); renderActiveTab();" style="font-weight:700;">
+                  ${jars.map((item, idx) => `<option value="${idx}" ${idx === focusJarIndex ? "selected" : ""}>${item.jarCode} (${item.treatment.id}: NaCl ${item.treatment.nacl} | Mel ${item.treatment.mel})</option>`).join("")}
+                </select>
+                <button type="button" class="btn" onclick="stepFocusJar(1)" ${focusJarIndex >= jars.length - 1 ? "disabled" : ""}>التالي ▶</button>
+                <span class="badge badge-purple">برطمان ${focusJarIndex + 1} من ${jars.length}</span>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn secondary" onclick="quickMarkJarHealthy('${weekKey}', '${jarCode}')">✅ الكل سليم (3 أحياء + لا تلوث)</button>
+                <label style="font-size:0.82rem;font-weight:700;">تلوث البرطمان:
+                  <select onchange="setVal('${weekKey}__${jarCode}__JAR__contam', this.value); renderActiveTab();">
+                    <option value="" ${contamVal===""?"selected":""}>-</option>
+                    <option value="لا" ${contamVal==="لا"?"selected":""}>لا</option>
+                    <option value="نعم" ${contamVal==="نعم"?"selected":""}>نعم</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="focus-plants-grid">${plantCards}</div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+              ${!isWeek1 ? `
+                <label style="font-size:0.84rem;font-weight:700;">عدد النباتات المجذرة (من 3):
+                  <input type="number" min="0" max="3" step="1" style="width:70px;" value="${rootedCntVal}"
+                    onchange="setVal('${weekKey}__${jarCode}__JAR__rooted_cnt', this.value)" />
+                </label>
+              ` : ""}
+              <label style="flex:1;min-width:220px;font-size:0.84rem;font-weight:700;">ملاحظات البرطمان:
+                <input type="text" style="width:100%;margin-top:4px;" value="${notesVal}"
+                  placeholder="أضف ملاحظة إن وجدت..."
+                  onchange="setVal('${weekKey}__${jarCode}__JAR__notes', this.value)" />
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderWeeklyForm(weekKey, title, dateStr, isWeek1) {
-      const m = state.meta[weekKey] || { group: "", measurer: "", date: dateStr };
+      if (entryViewMode === "focus") {
+        renderWeeklyFocusCard(weekKey, title, isWeek1);
+        return;
+      }
+
       const fields = isWeek1
         ? [
             { id: "alive", label: "حي (نعم/لا)", plantStatus: true },
@@ -1363,7 +1801,11 @@
           const editorName = state.editors[`${weekKey}_${jarCode}`] || "";
 
           rowsHtml += `<tr class="jar-header" id="row_${weekKey}_${jarCode}">
-            <td class="sticky-col">${jarCode}<span class="editor-tag" id="editor_${weekKey}_${jarCode}">${editorName ? "آخر تعديل: " + editorName : ""}</span></td>
+            <td class="sticky-col">
+              <div>${jarCode}</div>
+              <button type="button" class="mini-jar-btn" onclick="quickMarkJarHealthy('${weekKey}', '${jarCode}')" title="تعيين النباتات الثلاثة أحياء وبدون تلوث">✅ 3 أحياء</button>
+              <span class="editor-tag" id="editor_${weekKey}_${jarCode}">${editorName ? "آخر تعديل: " + editorName : ""}</span>
+            </td>
             <td>${t.id}</td><td>${t.nacl}</td><td>${t.mel}</td>
             ${fields.map(f => {
               const k = `${weekKey}__${jarCode}__JAR__${f.id}`;
@@ -1423,8 +1865,8 @@
       document.getElementById("appContent").innerHTML = `
         <div class="card">
           <h2>${title}</h2>
-
-          <div class="table-wrap">
+          ${buildFastActionBarHTML(weekKey, weekKey !== "w1")}
+          <div class="table-wrap" onkeydown="handleTableKeyNav(event)">
             <table>
               <thead>
                 <tr>
@@ -1438,7 +1880,6 @@
         </div>
       `;
     }
-
 
     function getJarStatusCount(stageKey, jarCode, statusField) {
       let yesCount = 0;
@@ -1502,8 +1943,132 @@
       });
     }
 
+    function renderHarvestFocusCard() {
+      const jars = getVisibleJarsList();
+      const title = "استمارة الحصاد النهائي — الخميس 10/12/2026 (اليوم 29 من الزراعة)";
+      if (jars.length === 0) {
+        document.getElementById("appContent").innerHTML = `
+          <div class="card">
+            <h2>${title}</h2>
+            ${buildFastActionBarHTML("harvest", true)}
+            <p style="text-align:center;color:var(--muted);padding:24px;">لا توجد برطمانات مطابقة للفلتر الحالي.</p>
+          </div>`;
+        return;
+      }
+      if (focusJarIndex >= jars.length) focusJarIndex = jars.length - 1;
+      if (focusJarIndex < 0) focusJarIndex = 0;
+
+      const cur = jars[focusJarIndex];
+      const jarCode = cur.jarCode;
+      const contamVal = getVal(`harvest__${jarCode}__JAR__contam`);
+      const calcVals = getHarvestCalc(jarCode);
+
+      const morphFields = [
+        { id: "sl", label: "طول الشطء (سم)", step: "0.1" },
+        { id: "ln", label: "عدد الأوراق", step: "1" },
+        { id: "nn", label: "عدد العقد", step: "1" },
+        { id: "nb", label: "التفريعات (NB)", step: "1" },
+        { id: "nr", label: "عدد الجذور (NR)", step: "1" },
+        { id: "rl", label: "طول الجذر RL (سم)", step: "0.1" }
+      ];
+
+      const plantCards = ["A", "B", "C"].map(plant => {
+        const al = getVal(`harvest__${jarCode}__${plant}__alive`);
+        return `
+          <div class="plant-focus-box">
+            <h4><span>🌿 نبات ${plant}</span><span style="font-size:0.75rem;color:var(--muted);">${jarCode}-${plant}</span></h4>
+            <div class="pill-group">
+              <button type="button" class="status-pill-btn ${al === 'نعم' ? 'active-green' : ''}" onclick="setFocusPlantState('harvest', '${jarCode}', '${plant}', 'alive')">✅ حي</button>
+              <button type="button" class="status-pill-btn ${al === 'لا' ? 'active-red' : ''}" onclick="setFocusPlantState('harvest', '${jarCode}', '${plant}', 'dead')">❌ ميت</button>
+            </div>
+            ${morphFields.map(f => {
+              const k = `harvest__${jarCode}__${plant}__${f.id}`;
+              return `
+                <div class="focus-field-row">
+                  <label>${f.label}:</label>
+                  <input type="number" inputmode="decimal" data-key="${k}" step="${f.step}" value="${getVal(k)}"
+                    onchange="setVal('${k}', this.value)" onkeydown="handleFocusInputKey(event, false)" />
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }).join("");
+
+      const weightFields = [
+        { id: "fw_all", label: "FW الثلاثة (جم)" },
+        { id: "fw_leaf_a", label: "FW أوراق a (جم)" },
+        { id: "tw_leaf_a", label: "TW أوراق a (جم)" },
+        { id: "dw_leaf_a", label: "DW أوراق a (جم)" },
+        { id: "dw_rest_a", label: "DW باقي a (جم)" },
+        { id: "fw_bc", label: "FW b+c (جم)" }
+      ];
+
+      document.getElementById("appContent").innerHTML = `
+        <div class="card">
+          <h2>${title}</h2>
+          ${buildFastActionBarHTML("harvest", true)}
+
+          <div class="focus-card-wrap">
+            <div class="focus-nav-header">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn outline" onclick="stepFocusJar(-1)" ${focusJarIndex === 0 ? "disabled" : ""}>◀ السابق</button>
+                <select onchange="focusJarIndex=Number(this.value); renderActiveTab();" style="font-weight:700;">
+                  ${jars.map((item, idx) => `<option value="${idx}" ${idx === focusJarIndex ? "selected" : ""}>${item.jarCode} (${item.treatment.id}: NaCl ${item.treatment.nacl} | Mel ${item.treatment.mel})</option>`).join("")}
+                </select>
+                <button type="button" class="btn" onclick="stepFocusJar(1)" ${focusJarIndex >= jars.length - 1 ? "disabled" : ""}>التالي ▶</button>
+                <span class="badge badge-purple">برطمان ${focusJarIndex + 1} من ${jars.length}</span>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn secondary" onclick="quickMarkJarHealthy('harvest', '${jarCode}')">✅ الكل سليم (3 أحياء + لا تلوث)</button>
+                <label style="font-size:0.82rem;font-weight:700;">تلوث:
+                  <select onchange="setVal('harvest__${jarCode}__JAR__contam', this.value); renderActiveTab();">
+                    <option value="" ${contamVal===""?"selected":""}>-</option>
+                    <option value="لا" ${contamVal==="لا"?"selected":""}>لا</option>
+                    <option value="نعم" ${contamVal==="نعم"?"selected":""}>نعم</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="focus-plants-grid">${plantCards}</div>
+
+            <div style="margin-top:14px;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);">
+              <div style="font-weight:800;font-size:0.9rem;color:var(--primary);margin-bottom:10px;">⚖️ أوزان الميزان الحساس وحسابات RWC للبرطمان (${jarCode}):</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
+                ${weightFields.map((wf, wIdx) => {
+                  const k = `harvest__${jarCode}__JAR__${wf.id}`;
+                  const isLast = wIdx === weightFields.length - 1;
+                  return `
+                    <div class="focus-field-row" style="background:var(--card);padding:6px 10px;border-radius:7px;border:1px solid var(--border);">
+                      <label>${wf.label}:</label>
+                      <input type="number" inputmode="decimal" step="0.0001" data-key="${k}" value="${getVal(k)}"
+                        onchange="setVal('${k}', this.value); renderActiveTab();" onkeydown="handleFocusInputKey(event, ${isLast})" />
+                    </div>
+                  `;
+                }).join("")}
+                <div class="focus-field-row" style="background:var(--jar-row);padding:6px 10px;border-radius:7px;border:1px solid var(--accent);">
+                  <strong>DW الكلي a (جم):</strong>
+                  <span style="font-weight:800;color:var(--accent);">${calcVals.dwTotal || "—"}</span>
+                </div>
+                <div class="focus-field-row" style="background:var(--jar-row);padding:6px 10px;border-radius:7px;border:1px solid var(--accent);">
+                  <strong>RWC (%):</strong>
+                  <span style="font-weight:800;color:var(--accent);">${calcVals.rwc ? calcVals.rwc + "%" : "—"}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderHarvestForm() {
-      const m = state.meta["harvest"] || { group: "", measurer: "", date: "10/12/2026" };
+      if (entryViewMode === "focus") {
+        renderHarvestFocusCard();
+        return;
+      }
+
       const cols = [
         { id: "alive", label: "حي (نعم/لا)", plantStatus: true },
         { id: "contam", label: "تلوث (نعم/لا)", type: "yn", jarOnly: true },
@@ -1533,7 +2098,11 @@
           const calcVals = getHarvestCalc(jarCode);
 
           rowsHtml += `<tr class="jar-header">
-            <td class="sticky-col">${jarCode}<span class="editor-tag" id="editor_harvest_${jarCode}">${editorName ? "آخر تعديل: " + editorName : ""}</span></td>
+            <td class="sticky-col">
+              <div>${jarCode}</div>
+              <button type="button" class="mini-jar-btn" onclick="quickMarkJarHealthy('harvest', '${jarCode}')" title="تعيين النباتات الثلاثة أحياء وبدون تلوث">✅ 3 أحياء</button>
+              <span class="editor-tag" id="editor_harvest_${jarCode}">${editorName ? "آخر تعديل: " + editorName : ""}</span>
+            </td>
             <td>${t.id}</td>
             ${cols.map(c => {
               const k = `harvest__${jarCode}__JAR__${c.id}`;
@@ -1589,8 +2158,8 @@
       document.getElementById("appContent").innerHTML = `
         <div class="card">
           <h2>استمارة الحصاد النهائي — الخميس 10/12/2026 (اليوم 29 من الزراعة)</h2>
-
-          <div class="table-wrap">
+          ${buildFastActionBarHTML("harvest", true)}
+          <div class="table-wrap" onkeydown="handleTableKeyNav(event)">
             <table>
               <thead>
                 <tr>
@@ -2363,6 +2932,14 @@
       if (activeTab === "daily") renderDailyInspection();
     }
 
+        function applyDailyQuickChip(dateIso, jarCode, phrase) {
+      const ta = document.getElementById(`daily_ta_${dateIso}_${jarCode}`);
+      const cur = (ta ? ta.value : getVal(`daily__${dateIso}__${jarCode}__note`)).trim();
+      const nextVal = cur && cur !== phrase ? `${cur} | ${phrase}` : phrase;
+      if (ta) ta.value = nextVal;
+      onDailyNoteChange(dateIso, jarCode, nextVal);
+    }
+
     function onDailyNoteChange(dateIso, jarCode, val) {
       const key = `daily__${dateIso}__${jarCode}__note`;
       state.data[key] = val;
@@ -2607,9 +3184,15 @@
             <td>${t.nacl}</td>
             <td>${t.mel}</td>
             <td style="min-width:260px;">
-              <textarea class="daily-note-input" data-key="${noteKey}"
-                placeholder="اكتب ملاحظاتك وتغيرات الجار اليوم (ظهور جذور، اصفرار، ذبول، تلوث...)"
+              <textarea id="daily_ta_${dayObj.iso}_${jarCode}" class="daily-note-input" data-key="${noteKey}"
+                placeholder="اكتب ملاحظاتك أو اختر قالبًا سريعًا بالأسفل..."
                 onchange="onDailyNoteChange('${dayObj.iso}', '${jarCode}', this.value)">${noteVal}</textarea>
+              <div class="daily-chips">
+                <button type="button" class="daily-chip" onclick="applyDailyQuickChip('${dayObj.iso}', '${jarCode}', 'سليم - لا تغيرات')">✅ سليم</button>
+                <button type="button" class="daily-chip" onclick="applyDailyQuickChip('${dayObj.iso}', '${jarCode}', 'بداية ظهور جذور')">🌱 تجذير</button>
+                <button type="button" class="daily-chip" onclick="applyDailyQuickChip('${dayObj.iso}', '${jarCode}', 'اصفرار خفيف في الأوراق')">🍂 اصفرار</button>
+                <button type="button" class="daily-chip" onclick="applyDailyQuickChip('${dayObj.iso}', '${jarCode}', 'تلوث - تم العزل')">⚠️ تلوث</button>
+              </div>
             </td>
             <td>
               <div class="photo-cell-wrap">
@@ -3225,6 +3808,195 @@
       return canvas.toDataURL("image/png");
     }
 
+    function buildSummarySectionHTML() {
+      const stats = computeTreatmentSummary();
+      const ref = stats["T1"];
+      const sti = (val, refVal) => (val !== null && refVal !== null && refVal !== 0) ? ((val / refVal) * 100).toFixed(2) + "%" : "—";
+      const fmt = (val, d = 2) => val !== null ? val.toFixed(d) : "—";
+
+      const rows = TREATMENTS.map(t => {
+        const s = stats[t.id];
+        return `<tr ${t.id === "T1" ? 'style="background:#fefce8;font-weight:bold;"' : ""}>
+          <td><strong>${t.id}</strong></td>
+          <td>${t.nacl}</td>
+          <td>${t.mel}</td>
+          <td>${fmt(s.alive, 2)}</td>
+          <td>${fmt(s.sl, 2)}</td>
+          <td>${fmt(s.ln, 2)}</td>
+          <td>${fmt(s.nn, 2)}</td>
+          <td>${fmt(s.rl, 2)}</td>
+          <td>${fmt(s.dw, 4)}</td>
+          <td>${fmt(s.rwc, 2)}</td>
+          <td>${sti(s.dw, ref.dw)}</td>
+          <td>${sti(s.sl, ref.sl)}</td>
+          <td>${sti(s.rl, ref.rl)}</td>
+          <td>${sti(s.ln, ref.ln)}</td>
+        </tr>`;
+      }).join("");
+
+      return `
+        <h2>ملخص متوسطات المعاملات وحساب RWC و STI (من بيانات الحصاد النهائي)</h2>
+        <p class="sub-note">
+          المعادلات المعتمدة: <strong>RWC (%) = [(FW − DW) ÷ (TW − DW)] × 100</strong> |
+          <strong>STI (%) = (متوسط المعاملة ÷ متوسط ضابط الإيثانول T1) × 100</strong>
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>المعاملة</th><th>NaCl (mM)</th><th>ميلاتونين (µM)</th>
+              <th>متوسط البقاء (من 3)</th><th>متوسط طول الشطء (سم)</th><th>متوسط عدد الأوراق</th>
+              <th>متوسط عدد العقد</th><th>متوسط طول الجذر (سم)</th><th>متوسط DW الكلي a (جم)</th>
+              <th>متوسط RWC (%)</th><th>STI الوزن الجاف (%)</th><th>STI طول الشطء (%)</th>
+              <th>STI طول الجذر (%)</th><th>STI عدد الأوراق (%)</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function buildAnovaSectionHTML() {
+      const ds = anovaDataset || "harvest";
+      const dsLabel = STAGE_META_MAP[ds]?.short || ds;
+      const traits = getTraitsForDataset(ds);
+      const results = [];
+
+      const rawMap = {};
+      traits.filter(tr => !tr.isSti).forEach(tr => {
+        rawMap[tr.id] = TREATMENTS.map(t => {
+          const values = [];
+          for (let j = 1; j <= 5; j++) {
+            const v = tr.extract(`${t.id}-J${j}`);
+            if (v !== null) values.push(v);
+          }
+          return { id: t.id, nacl: t.nacl, mel: t.mel, values };
+        });
+      });
+
+      traits.forEach(tr => {
+        let gData = rawMap[tr.id];
+        if (tr.isSti) {
+          const base = rawMap[tr.isSti];
+          const t1Vals = base.find(g => g.id === "T1").values;
+          const t1Mean = t1Vals.length ? t1Vals.reduce((a, b) => a + b, 0) / t1Vals.length : null;
+          gData = base.map(g => ({
+            id: g.id, nacl: g.nacl, mel: g.mel,
+            values: (t1Mean && t1Mean !== 0) ? g.values.map(v => (v / t1Mean) * 100) : []
+          }));
+        }
+        const oneWay = runOneWayAnova(gData, anovaPostHoc);
+        const twoWay = runTwoWayFactorial(gData);
+        if (oneWay) results.push({ trait: tr, oneWay, twoWay });
+      });
+
+      if (results.length === 0) {
+        return `
+          <h2>نتائج التحليل الإحصائي (ANOVA) — ${dsLabel}</h2>
+          <p class="sub-note" style="color:#b45309;"><strong>تنبيه:</strong> لا توجد بيانات رقمية كافية في مرحلة (${dsLabel}) لإجراء تحليل التباين (يتطلب معاملتين على الأقل ومكررين على الأقل لحساب التباين).</p>
+        `;
+      }
+
+      const oneWayRows = results.map(({ trait, oneWay }) => `
+        <tr>
+          <td style="text-align:right"><strong>${trait.label}</strong></td>
+          <td>${oneWay.ssBetween.toFixed(4)}</td>
+          <td>${oneWay.dfB}</td>
+          <td>${oneWay.msB.toFixed(4)}</td>
+          <td>${oneWay.ssWithin.toFixed(4)}</td>
+          <td>${oneWay.dfW}</td>
+          <td>${oneWay.msW.toFixed(4)}</td>
+          <td><strong>${oneWay.F.toFixed(2)}</strong></td>
+          <td>${oneWay.p < 0.0001 ? oneWay.p.toExponential(2) : oneWay.p.toFixed(4)}</td>
+          <td style="font-weight:bold;color:${oneWay.p < 0.05 ? '#dc2626' : '#64748b'};">${oneWay.sig}</td>
+          <td>${oneWay.cv.toFixed(2)}%</td>
+          <td>${oneWay.lsd.toFixed(trait.dec)}</td>
+          <td>${oneWay.hsd.toFixed(trait.dec)}</td>
+        </tr>
+      `).join("");
+
+      const twoWayRows = results.map(({ trait, twoWay }) => {
+        if (!twoWay) {
+          return `<tr><td style="text-align:right"><strong>${trait.label}</strong></td><td colspan="9">يتطلب بيانات مكتملة للمعاملات T1–T12</td></tr>`;
+        }
+        return `
+          <tr>
+            <td style="text-align:right"><strong>${trait.label}</strong></td>
+            <td><strong>${twoWay.fNa.toFixed(2)}</strong></td>
+            <td>${twoWay.pNa < 0.0001 ? twoWay.pNa.toExponential(2) : twoWay.pNa.toFixed(4)}</td>
+            <td style="font-weight:bold;color:${twoWay.pNa < 0.05 ? '#dc2626' : '#64748b'};">${twoWay.sigNa}</td>
+            <td><strong>${twoWay.fMel.toFixed(2)}</strong></td>
+            <td>${twoWay.pMel < 0.0001 ? twoWay.pMel.toExponential(2) : twoWay.pMel.toFixed(4)}</td>
+            <td style="font-weight:bold;color:${twoWay.pMel < 0.05 ? '#dc2626' : '#64748b'};">${twoWay.sigMel}</td>
+            <td><strong>${twoWay.fInter.toFixed(2)}</strong></td>
+            <td>${twoWay.pInter < 0.0001 ? twoWay.pInter.toExponential(2) : twoWay.pInter.toFixed(4)}</td>
+            <td style="font-weight:bold;color:${twoWay.pInter < 0.05 ? '#dc2626' : '#64748b'};">${twoWay.sigInter}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const meanHeaderCols = results.map(({ trait }) => `<th>${trait.label}</th>`).join("");
+      const meanRows = TREATMENTS.map(t => {
+        const cells = results.map(({ trait, oneWay }) => {
+          const st = oneWay.groupStats.find(g => g.id === t.id);
+          if (!st || st.mean === null) return `<td>—</td>`;
+          const letStr = oneWay.letters[t.id] || "";
+          return `<td>${st.mean.toFixed(trait.dec)} ± ${st.se.toFixed(trait.dec)} <sup style="color:#6d28d9;font-weight:bold;">${letStr}</sup></td>`;
+        }).join("");
+        return `<tr ${t.id === "T1" ? 'style="background:#fefce8;"' : ""}>
+          <td><strong>${t.id}</strong></td>
+          <td>${t.nacl}</td>
+          <td>${t.mel}</td>
+          ${cells}
+        </tr>`;
+      }).join("");
+
+      return `
+        <h2>نتائج التحليل الإحصائي (ANOVA) — ${dsLabel}</h2>
+        <h3>أولًا: جدول تحليل التباين أحادي الاتجاه (One-Way ANOVA — المعاملات T0 إلى T12)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>الصفة المدروسة</th><th>SS بين المعاملات</th><th>df</th><th>MS بين المعاملات</th>
+              <th>SS الخطأ</th><th>df الخطأ</th><th>MS الخطأ</th><th>قيمة F</th>
+              <th>P-value</th><th>المعنوية</th><th>CV (%)</th><th>LSD (0.05)</th><th>Tukey HSD (0.05)</th>
+            </tr>
+          </thead>
+          <tbody>${oneWayRows}</tbody>
+        </table>
+        <p class="sub-note">مستويات المعنوية: <strong>***</strong> (P &lt; 0.001) | <strong>**</strong> (P &lt; 0.01) | <strong>*</strong> (P &lt; 0.05) | <strong>ns</strong> (غير معنوي عند 0.05).</p>
+
+        <h3>ثانيًا: تحليل التباين العاملي ثنائي الاتجاه (Two-Way Factorial ANOVA: 3 NaCl × 4 Melatonin للمعاملات T1–T12)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2">الصفة المدروسة</th>
+              <th colspan="3">تأثير الملوحة (NaCl: 0, 50, 100 mM) [df=2]</th>
+              <th colspan="3">تأثير الميلاتونين (Mel: 0, 5, 20, 100 µM) [df=3]</th>
+              <th colspan="3">التفاعل (NaCl × Melatonin) [df=6]</th>
+            </tr>
+            <tr>
+              <th>F</th><th>P-value</th><th>المعنوية</th>
+              <th>F</th><th>P-value</th><th>المعنوية</th>
+              <th>F</th><th>P-value</th><th>المعنوية</th>
+            </tr>
+          </thead>
+          <tbody>${twoWayRows}</tbody>
+        </table>
+
+        <h3>ثالثًا: مقارنة المتوسطات ± الخطأ القياسي (Mean ± SE) والحروف الإحصائية (${anovaPostHoc === "tukey" ? "Tukey's HSD" : "Fisher's LSD"}, P ≤ 0.05)</h3>
+        <p class="sub-note">المتوسطات المشتركة في نفس الحرف داخل العمود الواحد لا تختلف معنويًا عند مستوى احتمالية 5% (P ≤ 0.05).</p>
+        <table>
+          <thead>
+            <tr>
+              <th>المعاملة</th><th>NaCl (mM)</th><th>ميلاتونين (µM)</th>
+              ${meanHeaderCols}
+            </tr>
+          </thead>
+          <tbody>${meanRows}</tbody>
+        </table>
+      `;
+    }
+
     function buildChartSectionHTML() {
       const stageKey = document.getElementById("repChartStage")?.value || "harvest";
       const traitChoice = document.getElementById("repChartTrait")?.value || "auto_top";
@@ -3647,6 +4419,7 @@
       }
       renderActiveTab();
     }
+
 
     initFilter();
     renderActiveTab();
