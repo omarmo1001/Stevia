@@ -733,7 +733,7 @@
 <body>
   <header>
     <div>
-      <h1>سجل متابعة وقياسات تجربة الاستيفيا</h1>
+      <h1>سجل متابعة وقياسات تجربة الاستيفيا </h1>
       <p>13 معاملة (T0–T12) × 5 برطمانات (65 برطمانًا) × 3 نباتات (195 نباتًا) </p>
     </div>
     <div class="header-actions">
@@ -768,7 +768,7 @@
 
   <div class="tabs" id="tabBar">
     <button class="tab-btn active" data-tab="protocol" onclick="switchTab('protocol', this)">1. الرئيسية</button>
-    <button class="tab-btn daily-tab" data-tab="daily" onclick="switchTab('daily', this)"> الفحص اليومي </button>
+    <button class="tab-btn daily-tab" data-tab="daily" onclick="switchTab('daily', this)"> الفحص اليومي )</button>
     <button class="tab-btn" data-tab="w1" onclick="switchTab('w1', this)">2. الأسبوع الأول (18/11)</button>
     <button class="tab-btn" data-tab="w2" onclick="switchTab('w2', this)">3. الأسبوع الثاني (25/11)</button>
     <button class="tab-btn" data-tab="w3" onclick="switchTab('w3', this)">4. الأسبوع الثالث (02/12)</button>
@@ -1638,7 +1638,7 @@
       `;
     }
 
-    function renderWeeklyFocusCard(weekKey, title, isWeek1) {
+    function renderWeeklyFocusCard(weekKey, title) {
       const jars = getVisibleJarsList();
       if (jars.length === 0) {
         document.getElementById("appContent").innerHTML = `
@@ -1656,22 +1656,14 @@
       const jarCode = cur.jarCode;
       const t = cur.treatment;
       const contamVal = getVal(`${weekKey}__${jarCode}__JAR__contam`);
-      const rootedCntVal = getVal(`${weekKey}__${jarCode}__JAR__rooted_cnt`);
       const notesVal = getVal(`${weekKey}__${jarCode}__JAR__notes`);
 
-      const numFields = isWeek1
-        ? [
-            { id: "sl", label: "طول الساق (سم)", step: "0.1" },
-            { id: "ln", label: "عدد الأوراق", step: "1" },
-            { id: "nb", label: "التفريعات (NB)", step: "1" },
-            { id: "nr", label: "عدد الجذور", step: "1" }
-          ]
-        : [
-            { id: "sl", label: "طول الشطء (سم)", step: "0.1" },
-            { id: "ln", label: "عدد الأوراق", step: "1" },
-            { id: "nn", label: "عدد العقد", step: "1" },
-            { id: "nb", label: "التفريعات (NB)", step: "1" }
-          ];
+      const numFields = [
+        { id: "sl", label: "طول الساق (سم)", step: "0.1" },
+        { id: "ln", label: "عدد الأوراق", step: "1" },
+        { id: "nb", label: "التفريعات (NB)", step: "1" },
+        { id: "nr", label: "عدد الجذور", step: "1" }
+      ];
 
       const plantCards = ["A", "B", "C"].map((plant, pIdx) => {
         const al = getVal(`${weekKey}__${jarCode}__${plant}__alive`);
@@ -1743,12 +1735,6 @@
             <div class="focus-plants-grid">${plantCards}</div>
 
             <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
-              ${!isWeek1 ? `
-                <label style="font-size:0.84rem;font-weight:700;">عدد النباتات المجذرة (من 3):
-                  <input type="number" min="0" max="3" step="1" style="width:70px;" value="${rootedCntVal}"
-                    onchange="setVal('${weekKey}__${jarCode}__JAR__rooted_cnt', this.value)" />
-                </label>
-              ` : ""}
               <label style="flex:1;min-width:220px;font-size:0.84rem;font-weight:700;">ملاحظات البرطمان:
                 <input type="text" style="width:100%;margin-top:4px;" value="${notesVal}"
                   placeholder="أضف ملاحظة إن وجدت..."
@@ -1760,38 +1746,24 @@
       `;
     }
 
-    function renderWeeklyForm(weekKey, title, dateStr, isWeek1) {
+    function renderWeeklyForm(weekKey, title, dateStr) {
       if (entryViewMode === "focus") {
-        renderWeeklyFocusCard(weekKey, title, isWeek1);
+        renderWeeklyFocusCard(weekKey, title);
         return;
       }
 
-      const fields = isWeek1
-        ? [
-            { id: "alive", label: "حي (نعم/لا)", plantStatus: true },
-            { id: "damaged", label: "متضرر (نعم/لا)", plantStatus: true },
-            { id: "dead", label: "ميت (نعم/لا)", plantStatus: true },
-            { id: "contam", label: "تلوث (نعم/لا)", type: "yn", jarOnly: true },
-            { id: "sl", label: "طول الساق (سم)", avg: true },
-            { id: "ln", label: "عدد الأوراق", avg: true },
-            { id: "nb", label: "التفريعات (NB)", avg: true },
-            { id: "root_app", label: "ظهور الجذور (نعم/لا)", plantYn: true },
-            { id: "nr", label: "عدد الجذور", avg: true },
-            { id: "notes", label: "ملاحظات / نوع التلوث", type: "text" }
-          ]
-        : [
-            { id: "alive", label: "حي (نعم/لا)", plantStatus: true },
-            { id: "damaged", label: "متضرر (نعم/لا)", plantStatus: true },
-            { id: "dead", label: "ميت (نعم/لا)", plantStatus: true },
-            { id: "contam", label: "تلوث (نعم/لا)", type: "yn", jarOnly: true },
-            { id: "sl", label: "طول الشطء (سم)", avg: true },
-            { id: "ln", label: "عدد الأوراق", avg: true },
-            { id: "nn", label: "عدد العقد", avg: true },
-            { id: "nb", label: "التفريعات (NB)", avg: true },
-            { id: "root_app", label: "ظهور الجذور (نعم/لا)", plantYn: true },
-            { id: "rooted_cnt", label: "مجذرة (من 3)", jarOnly: true },
-            { id: "notes", label: "ملاحظات / نوع التلوث", type: "text" }
-          ];
+      const fields = [
+        { id: "alive", label: "حي (نعم/لا)", plantStatus: true },
+        { id: "damaged", label: "متضرر (نعم/لا)", plantStatus: true },
+        { id: "dead", label: "ميت (نعم/لا)", plantStatus: true },
+        { id: "contam", label: "تلوث (نعم/لا)", type: "yn", jarOnly: true },
+        { id: "sl", label: "طول الساق (سم)", avg: true },
+        { id: "ln", label: "عدد الأوراق", avg: true },
+        { id: "nb", label: "التفريعات (NB)", avg: true },
+        { id: "root_app", label: "ظهور الجذور (نعم/لا)", plantYn: true },
+        { id: "nr", label: "عدد الجذور", avg: true },
+        { id: "notes", label: "ملاحظات / نوع التلوث", type: "text" }
+      ];
 
       let rowsHtml = "";
       filteredTreatments().forEach(t => {
@@ -2574,19 +2546,13 @@
           { id: "sti_rl", label: "دليل تحمل الملوحة STI طول الجذر (%)", dec: 2, isSti: "rl" }
         ];
       }
-      const list = [
+      return [
         { id: "alive", label: "عدد النباتات الحية (من 3)", dec: 2, extract: j => num(getJarAliveCount(ds, j)) },
-        { id: "sl", label: ds === "w1" ? "طول الساق (سم)" : "طول الشطء (سم)", dec: 2, extract: j => num(calcJarAvg(ds, j, "sl")) },
+        { id: "sl", label: "طول الساق (سم)", dec: 2, extract: j => num(calcJarAvg(ds, j, "sl")) },
         { id: "ln", label: "عدد الأوراق", dec: 2, extract: j => num(calcJarAvg(ds, j, "ln")) },
-        { id: "nb", label: "التفريعات (NB)", dec: 2, extract: j => num(calcJarAvg(ds, j, "nb")) }
+        { id: "nb", label: "التفريعات (NB)", dec: 2, extract: j => num(calcJarAvg(ds, j, "nb")) },
+        { id: "nr", label: "عدد الجذور", dec: 2, extract: j => num(calcJarAvg(ds, j, "nr")) }
       ];
-      if (ds !== "w1") {
-        list.splice(3, 0, { id: "nn", label: "عدد العقد", dec: 2, extract: j => num(calcJarAvg(ds, j, "nn")) });
-        list.push({ id: "rooted_cnt", label: "عدد النباتات المجذرة (من 3)", dec: 2, extract: j => num(getVal(`${ds}__${j}__JAR__rooted_cnt`)) });
-      } else {
-        list.push({ id: "nr", label: "عدد الجذور", dec: 2, extract: j => num(calcJarAvg(ds, j, "nr")) });
-      }
-      return list;
     }
 
     function renderAnova() {
@@ -3244,10 +3210,10 @@
     function renderActiveTab() {
       if (activeTab === "protocol") renderProtocol();
       else if (activeTab === "daily") renderDailyInspection();
-      else if (activeTab === "w1") renderWeeklyForm("w1", "استمارة القياسات الأسبوعية (1) — الأسبوع الأول (اليوم 7 من الزراعة)", "18/11/2026", true);
-      else if (activeTab === "w2") renderWeeklyForm("w2", "استمارة القياسات الأسبوعية (2) — الأسبوع الثاني (اليوم 14 من الزراعة)", "25/11/2026", false);
-      else if (activeTab === "w3") renderWeeklyForm("w3", "استمارة القياسات الأسبوعية (3) — الأسبوع الثالث (اليوم 21 من الزراعة)", "02/12/2026", false);
-      else if (activeTab === "w4") renderWeeklyForm("w4", "استمارة القياسات الأسبوعية (4) — الأسبوع الرابع (اليوم 28 من الزراعة)", "09/12/2026", false);
+      else if (activeTab === "w1") renderWeeklyForm("w1", "استمارة القياسات الأسبوعية (1) — الأسبوع الأول (اليوم 7 من الزراعة)", "18/11/2026");
+      else if (activeTab === "w2") renderWeeklyForm("w2", "استمارة القياسات الأسبوعية (2) — الأسبوع الثاني (اليوم 14 من الزراعة)", "25/11/2026");
+      else if (activeTab === "w3") renderWeeklyForm("w3", "استمارة القياسات الأسبوعية (3) — الأسبوع الثالث (اليوم 21 من الزراعة)", "02/12/2026");
+      else if (activeTab === "w4") renderWeeklyForm("w4", "استمارة القياسات الأسبوعية (4) — الأسبوع الرابع (اليوم 28 من الزراعة)", "09/12/2026");
       else if (activeTab === "harvest") renderHarvestForm();
       else if (activeTab === "summary") renderSummary();
       else if (activeTab === "anova") renderAnova();
@@ -3578,33 +3544,18 @@
         `;
       }
 
-      const isWeek1 = stageKey === "w1";
-      const fields = isWeek1
-        ? [
-            { id: "alive", label: "حي", plantStatus: true },
-            { id: "damaged", label: "متضرر", plantStatus: true },
-            { id: "dead", label: "ميت", plantStatus: true },
-            { id: "contam", label: "تلوث", type: "yn", jarOnly: true },
-            { id: "sl", label: "طول الساق (سم)", avg: true },
-            { id: "ln", label: "عدد الأوراق", avg: true },
-            { id: "nb", label: "التفريعات (NB)", avg: true },
-            { id: "root_app", label: "ظهور الجذور", plantYn: true },
-            { id: "nr", label: "عدد الجذور", avg: true },
-            { id: "notes", label: "ملاحظات", type: "text" }
-          ]
-        : [
-            { id: "alive", label: "حي", plantStatus: true },
-            { id: "damaged", label: "متضرر", plantStatus: true },
-            { id: "dead", label: "ميت", plantStatus: true },
-            { id: "contam", label: "تلوث", type: "yn", jarOnly: true },
-            { id: "sl", label: "طول الشطء (سم)", avg: true },
-            { id: "ln", label: "عدد الأوراق", avg: true },
-            { id: "nn", label: "عدد العقد", avg: true },
-            { id: "nb", label: "التفريعات (NB)", avg: true },
-            { id: "root_app", label: "ظهور الجذور", plantYn: true },
-            { id: "rooted_cnt", label: "مجذرة (من 3)", jarOnly: true },
-            { id: "notes", label: "ملاحظات", type: "text" }
-          ];
+      const fields = [
+        { id: "alive", label: "حي", plantStatus: true },
+        { id: "damaged", label: "متضرر", plantStatus: true },
+        { id: "dead", label: "ميت", plantStatus: true },
+        { id: "contam", label: "تلوث", type: "yn", jarOnly: true },
+        { id: "sl", label: "طول الساق (سم)", avg: true },
+        { id: "ln", label: "عدد الأوراق", avg: true },
+        { id: "nb", label: "التفريعات (NB)", avg: true },
+        { id: "root_app", label: "ظهور الجذور", plantYn: true },
+        { id: "nr", label: "عدد الجذور", avg: true },
+        { id: "notes", label: "ملاحظات", type: "text" }
+      ];
 
       let rowsHtml = "";
       treatmentsList.forEach(t => {
